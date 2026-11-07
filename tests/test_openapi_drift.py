@@ -38,18 +38,20 @@ _INTERNAL_REF_PATTERNS = {
 _ALLOWED_TOKEN = "CLAWDOG_ENGINE_AUTH_PROBE_TOKEN"
 
 # Structural invariant guarded alongside the text change: D64 is text-only, so
-# the x-money field count must stay exactly where D65 left it (75) until a
-# later schema change re-anchors it. D79 (Fable, 2026-11-09) moves
-# inhouseBenefitClaimed off the three standard FBT models onto the in-house
-# models only, removing 3 standard-model x-money occurrences: 75 -> 72.
-# D84 (Fable, verified live 2026-11-09) mirrors the gateway EventInput to the
-# engine: `cost_delta` + `opening_balance_amount` (both x-money) are removed
-# and `amount` (x-money) arrives. amount is Optional (EventMoney | None, the
-# conditional requiredness is enforced by the model validator mirroring the
+# the x-money field count must stay anchored: D65 left it at 75. D79 (Fable,
+# 2026-11-09) moves inhouseBenefitClaimed off the three standard FBT models onto
+# the in-house models only, removing 3 standard-model x-money occurrences:
+# 75 -> 72. D84 (Fable, verified live 2026-11-09) mirrors the gateway EventInput
+# to the engine: `cost_delta` + `opening_balance_amount` (both x-money) are
+# removed and `amount` (x-money) arrives. amount is Optional (EventMoney | None,
+# the conditional requiredness is enforced by the model validator mirroring the
 # engine), so its x-money sits inside the anyOf wrapper rather than at the
 # property root; the counter below detects x-money at either depth.
 #   72 - 2 (cost_delta, opening_balance_amount) + 1 (amount) = 71.
-_EXPECTED_X_MONEY_COUNT = 71
+# Tax-depreciation gateway wiring (SCOPE v1.5, re-landed 2026-12-09) adds the 13
+# top-level x-money properties carried by the three tax-depreciation input
+# schemas (money as decimal strings, hp pattern): 71 + 13 = 84.
+_EXPECTED_X_MONEY_COUNT = 84
 
 
 def _scan_string_for_internal_refs(value: str) -> list[tuple[str, str]]:
@@ -192,7 +194,7 @@ def test_mcp_tool_descriptions_have_no_internal_references() -> None:
     )
     assert resp.status_code == 200, resp.text
     tools = resp.json()["result"]["tools"]
-    assert len(tools) == 23, f"expected 23 MCP tools, got {len(tools)}"
+    assert len(tools) == 26, f"expected 26 MCP tools, got {len(tools)}"
     offenders: list[str] = []
     for tool in tools:
         name = tool.get("name", "<unnamed>")
