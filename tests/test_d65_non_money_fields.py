@@ -61,13 +61,21 @@ _XMONEY_REMOVED_BY_D79 = 3
 # detects x-money at root OR inside anyOf/oneOf/allOf. 72 - 2 + 1 = 71.
 _XMONEY_REMOVED_BY_D84 = 2
 _XMONEY_ADDED_BY_D84 = 1
+# Tax-depreciation gateway wiring (SCOPE v1.5, re-landed 2026-12-09): the three
+# tax-depreciation input schemas declare money as decimal strings with x-money
+# markers (hp pattern). This added 13 top-level x-money properties to the live
+# spec. The count is of top-level component-schema properties carrying x-money
+# (see _xmoney_properties), not nested anyOf occurrences.
+# 71 + 13 = 84.
+_XMONEY_ADDED_BY_TAX_DEPRECIATION = 13
 _EXPECTED_XMONEY_COUNT = (
     _XMONEY_COUNT_BEFORE_D65
     - _XMONEY_REMOVED_BY_D65
     - _XMONEY_REMOVED_BY_D79
     - _XMONEY_REMOVED_BY_D84
     + _XMONEY_ADDED_BY_D84
-)  # 71
+    + _XMONEY_ADDED_BY_TAX_DEPRECIATION
+)  # 84
 
 
 def _fbt_url(calc_uri: str) -> str:
